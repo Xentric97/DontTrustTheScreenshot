@@ -1,0 +1,80 @@
+# Rule file for the verifier. One [provider] section per provider.
+# The application reads every *.rules file in this folder when it starts.
+#
+# IMPORTANT: a provider is switched ON only when its rules have been written from the development partition
+# of the dataset (Chapter Three, Section 3.6.6) and tested. Until then it stays OFF (enabled = false) and the
+# application answers "unable to check" for that provider.
+# Never copy a rule from a screen that is in the test partition.
+#
+# Version 0.2.0-draft: PalmPay and Moniepoint are ON, written from the first development screens
+# (transfer confirmations, successful transfers only). OPay and Kuda are still OFF. These rules are a first
+# draft: they have not yet been checked against the locked test partition.
+#
+# Keys (all optional except id and name):
+#   id, name, enabled (true/false)
+#   identify          words that identify the provider on its screens, separated by commas
+#   identify_min      how many of those words must be found (default 1)
+#   status_words      wording a completed transfer shows
+#   bad_status_words  wording that shows a transfer is not complete (pending, failed, ...)
+#   labels_hard       labels that genuine screens (almost) always show; missing ones are a hard failure
+#   labels_soft       labels that genuine screens usually show; missing ones are a soft failure
+#   reference_label   label in front of the reference number;  reference_regex = pattern the number must match
+#   reference_hard    true if a wrong reference should be a hard failure
+#   anchor            label | xMin xMax yMin yMax   (layout fingerprint; positions as fractions of the text area)
+#   alert_required    words a credit alert must contain;  alert_regex = pattern an alert must match
+#   notes             free text for the team
+
+rules_version = 0.2.0-draft
+rules_date = 2026-12-05
+
+[provider]
+id = opay
+name = OPay
+enabled = false
+identify = opay
+notes = Selected provider. Rules to be written from the development partition.
+
+[provider]
+id = palmpay
+name = PalmPay
+enabled = true
+identify = palmpay, successful transaction, transaction info
+identify_min = 2
+status_words = successful
+bad_status_words = pending, failed, reversed
+labels_hard = recipient, sender, transaction id
+labels_soft = transaction type, transaction info, successful transaction
+reference_label = Transaction ID
+reference_regex = ^033[A-Za-z0-9]{9}$
+reference_hard = false
+size_ratio = @amount | transaction type | 1.6 2.6
+session_time = Session ID | -5 65
+notes = Draft from successful transfer confirmations (dark layout, two sizes). No layout anchors yet: screens vary in height. Pending and failed wording is generic, not yet seen on a genuine PalmPay screen. No credit-alert wording yet.
+
+[provider]
+id = kuda
+name = Kuda
+enabled = false
+identify = kuda
+notes = Selected provider. Rules to be written from the development partition.
+
+[provider]
+id = moniepoint
+name = Moniepoint
+enabled = true
+identify = moniepoint, transaction status, beneficiary institution, business name
+identify_min = 3
+status_words = successful
+bad_status_words = pending, failed, reversed
+labels_hard = transaction status, beneficiary
+labels_soft = transaction type, beneficiary institution, business name, sender name, transaction date
+size_ratio = @amount | transaction type | 2.1 3.2
+session_time = Session ID | -5 65
+notes = Draft from successful transfer confirmations (blue layout, business account). No reference rule: the bottom of the screen is often cropped. No layout anchors yet. Pending and failed wording is generic, not yet seen on a genuine Moniepoint screen. No credit-alert wording yet.
+
+[provider]
+id = gtbank
+name = GTBank
+enabled = false
+identify = gtbank, guaranty trust
+notes = Reserve provider. Switch on only if it is added as a fifth provider.

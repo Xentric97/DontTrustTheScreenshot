@@ -1,0 +1,20 @@
+# DEBUG BUILDS ONLY. An invented provider ("ExamplePay") so the team can try the whole pipeline
+# without any real provider's rules. It is not included in the release build.
+# Try it: copy a message such as
+#   ExamplePay Credit Alert: Amt: NGN 15,000.00 from IBRAHIM MUSA. Successful. Date 4 Dec 2026 14:25
+# into the "Paste alert text" box, enter 15000 as the amount, and press Check. Change the amount to see a failure.
+
+rules_version = demo
+rules_date = 2026-12-04
+
+[provider]
+id = examplepay
+name = ExamplePay (demo)
+enabled = true
+identify = examplepay
+identify_min = 1
+status_words = successful, completed
+bad_status_words = pending, failed, reversed
+alert_required = credit
+alert_regex = amt[: ]+ngn
+notes = Invented provider for testing only.
